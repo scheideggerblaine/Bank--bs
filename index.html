@@ -1359,6 +1359,15 @@
           const neededToLead = (topScore - p.score) + 1;
           leadText = `Need +${neededToLead.toLocaleString()} to lead`;
           if (isIn && g.currentBank > 0) {
+            if (g.currentBank >= neededToLead) {
+              leadText += ' • Bank takes lead!';
+            } else {
+              const moreNeeded = neededToLead - g.currentBank;
+              leadText += ` (${moreNeeded.toLocaleString()} more in bank)`;
+            }
+          }
+        }
+
         // Card styling by status & turn highlight
         let cardCls = 'bg-slate-900/95 border-slate-700/80';
         let statusPill = `<span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">IN</span>`;
