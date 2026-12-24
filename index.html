@@ -198,20 +198,27 @@
 
       <!-- Top Bar -->
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           <button id="btn-leave-game" title="Home" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition text-xs font-bold">
             🏠
           </button>
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5">
+          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span id="hdr-game-code" class="text-xs font-black tracking-widest text-white">----</span>
           </div>
+          <span id="hdr-game-num" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            GAME 1
+          </span>
           <span id="hdr-role-badge" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
             HOST
           </span>
         </div>
 
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-edit-players" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold active:scale-95 transition flex items-center gap-1" title="Edit Players &amp; Rounds">
+            <span>👥</span>
+            <span class="hidden sm:inline">Players</span>
+          </button>
           <button id="btn-preview-viewer" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 text-xs font-bold active:scale-95 transition flex items-center gap-1" title="Preview Viewer Mode">
             <span>👁️</span>
             <span class="hidden sm:inline">Preview Viewer</span>
@@ -249,16 +256,21 @@
           <div id="game-over-banner" class="hidden rounded-3xl p-5 bg-gradient-to-br from-amber-500/20 via-slate-900 to-emerald-500/20 border-2 border-amber-400/50 shadow-2xl text-center space-y-3 animate-pop">
             <div class="text-4xl">🏆</div>
             <div>
-              <p class="text-xs font-extrabold uppercase tracking-widest text-amber-400">Game Over</p>
+              <p id="game-over-label" class="text-xs font-extrabold uppercase tracking-widest text-amber-400">Game 1 Over</p>
               <h2 id="winner-name" class="text-2xl font-black text-white mt-0.5">Winner</h2>
               <p id="winner-score" class="text-sm font-bold text-amber-300">0 points</p>
             </div>
-            <div id="game-over-host-actions" class="hidden flex gap-2">
-              <button type="button" class="btn-undo-action px-4 py-3.5 rounded-2xl bg-slate-900/80 hover:bg-slate-900 border border-white/20 text-white font-bold text-xs active:scale-95 transition disabled:opacity-40">
-                ↶ Undo
-              </button>
-              <button id="btn-play-again" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-black text-sm shadow-lg active:scale-[0.98] transition">
-                Play Again (Same Players)
+            <div id="game-over-host-actions" class="hidden flex flex-col gap-2">
+              <div class="flex gap-2">
+                <button type="button" class="btn-undo-action px-4 py-3 rounded-2xl bg-slate-900/80 hover:bg-slate-900 border border-white/20 text-white font-bold text-xs active:scale-95 transition disabled:opacity-40">
+                  ↶ Undo
+                </button>
+                <button id="btn-edit-players-gameover" type="button" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-extrabold text-xs active:scale-[0.98] transition">
+                  👥 Edit Players / Rounds
+                </button>
+              </div>
+              <button id="btn-play-again" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-black text-sm shadow-lg active:scale-[0.98] transition">
+                Start Game 2 →
               </button>
             </div>
           </div>
@@ -295,8 +307,8 @@
             </div>
           </div>
 
-          <!-- Host Smart Roll Pad (Fixed 4x3 Uniform Grid) -->
-          <div id="host-roll-pad" class="hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-3.5 shadow-xl space-y-2.5">
+          <!-- Host Smart Roll Pad (Fixed 4x3 Uniform Square Grid) -->
+          <div id="host-roll-pad" class="hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-2.5 sm:p-3.5 shadow-xl space-y-2.5">
             <div class="flex items-center justify-between px-1">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Enter Dice Roll</span>
               <button id="btn-undo" type="button" class="btn-undo-action px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none">
@@ -304,25 +316,25 @@
               </button>
             </div>
 
-            <!-- Unified 4x3 Pad: Layout Never Changes, Only Colors & Enabled States -->
+            <!-- Unified 4x3 Square Pad: Layout Never Changes, Buttons Fill Width as Squares -->
             <div id="pad-unified" class="grid grid-cols-4 gap-2">
-              <button type="button" data-roll="2" class="roll-btn h-14 rounded-2xl font-extrabold text-lg border transition flex flex-col items-center justify-center leading-tight">2</button>
-              <button type="button" data-roll="3" class="roll-btn h-14 rounded-2xl font-extrabold text-lg border transition flex flex-col items-center justify-center leading-tight">3</button>
-              <button type="button" data-roll="4" class="roll-btn h-14 rounded-2xl font-extrabold text-lg border transition flex flex-col items-center justify-center leading-tight">4</button>
-              <button type="button" data-roll="5" class="roll-btn h-14 rounded-2xl font-extrabold text-lg border transition flex flex-col items-center justify-center leading-tight">5</button>
-              <button type="button" data-roll="6" class="roll-btn h-14 rounded-2xl font-extrabold text-lg border transition flex flex-col items-center justify-center leading-tight">6</button>
-              <button type="button" data-roll="7" class="roll-btn h-14 rounded-2xl font-black text-lg border transition flex flex-col items-center justify-center leading-tight">
+              <button type="button" data-roll="2" class="roll-btn aspect-square w-full rounded-2xl font-extrabold text-2xl sm:text-3xl border transition flex flex-col items-center justify-center leading-none">2</button>
+              <button type="button" data-roll="3" class="roll-btn aspect-square w-full rounded-2xl font-extrabold text-2xl sm:text-3xl border transition flex flex-col items-center justify-center leading-none">3</button>
+              <button type="button" data-roll="4" class="roll-btn aspect-square w-full rounded-2xl font-extrabold text-2xl sm:text-3xl border transition flex flex-col items-center justify-center leading-none">4</button>
+              <button type="button" data-roll="5" class="roll-btn aspect-square w-full rounded-2xl font-extrabold text-2xl sm:text-3xl border transition flex flex-col items-center justify-center leading-none">5</button>
+              <button type="button" data-roll="6" class="roll-btn aspect-square w-full rounded-2xl font-extrabold text-2xl sm:text-3xl border transition flex flex-col items-center justify-center leading-none">6</button>
+              <button type="button" data-roll="7" class="roll-btn aspect-square w-full rounded-2xl font-black text-2xl sm:text-3xl border transition flex flex-col items-center justify-center leading-none gap-0.5">
                 <span>7</span>
-                <span id="roll-7-sub" class="text-[10px] font-extrabold opacity-85">+70</span>
+                <span id="roll-7-sub" class="text-[11px] sm:text-xs font-extrabold opacity-85">+70</span>
               </button>
-              <button type="button" data-roll="8" class="roll-btn h-14 rounded-2xl font-extrabold text-lg border transition flex flex-col items-center justify-center leading-tight">8</button>
-              <button type="button" data-roll="9" class="roll-btn h-14 rounded-2xl font-extrabold text-lg border transition flex flex-col items-center justify-center leading-tight">9</button>
-              <button type="button" data-roll="10" class="roll-btn h-14 rounded-2xl font-extrabold text-lg border transition flex flex-col items-center justify-center leading-tight">10</button>
-              <button type="button" data-roll="11" class="roll-btn h-14 rounded-2xl font-extrabold text-lg border transition flex flex-col items-center justify-center leading-tight">11</button>
-              <button type="button" data-roll="12" class="roll-btn h-14 rounded-2xl font-extrabold text-lg border transition flex flex-col items-center justify-center leading-tight">12</button>
-              <button type="button" data-roll="DOUBLES" class="roll-btn h-14 rounded-2xl font-black text-sm border transition flex flex-col items-center justify-center leading-tight">
+              <button type="button" data-roll="8" class="roll-btn aspect-square w-full rounded-2xl font-extrabold text-2xl sm:text-3xl border transition flex flex-col items-center justify-center leading-none">8</button>
+              <button type="button" data-roll="9" class="roll-btn aspect-square w-full rounded-2xl font-extrabold text-2xl sm:text-3xl border transition flex flex-col items-center justify-center leading-none">9</button>
+              <button type="button" data-roll="10" class="roll-btn aspect-square w-full rounded-2xl font-extrabold text-2xl sm:text-3xl border transition flex flex-col items-center justify-center leading-none">10</button>
+              <button type="button" data-roll="11" class="roll-btn aspect-square w-full rounded-2xl font-extrabold text-2xl sm:text-3xl border transition flex flex-col items-center justify-center leading-none">11</button>
+              <button type="button" data-roll="12" class="roll-btn aspect-square w-full rounded-2xl font-extrabold text-2xl sm:text-3xl border transition flex flex-col items-center justify-center leading-none">12</button>
+              <button type="button" data-roll="DOUBLES" class="roll-btn aspect-square w-full rounded-2xl font-black text-base sm:text-lg border transition flex flex-col items-center justify-center leading-none gap-0.5">
                 <span>Double</span>
-                <span class="text-[10px] font-extrabold opacity-80">2x</span>
+                <span class="text-[11px] sm:text-xs font-extrabold opacity-80">2x</span>
               </button>
             </div>
           </div>
@@ -380,6 +392,61 @@
     </div>
   </div>
 
+  <!-- Edit Players & Rounds Modal (Host) -->
+  <div id="edit-players-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 animate-pop max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-black text-white">Edit Players &amp; Rounds</h3>
+          <p class="text-xs text-slate-400">Same game link &amp; win counts are preserved.</p>
+        </div>
+        <button id="btn-close-edit-players" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- Rounds Setting -->
+      <div class="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-2xl px-3.5 py-2.5 shrink-0">
+        <label for="edit-rounds-input" class="text-xs font-bold uppercase tracking-wider text-slate-400">Rounds per Game</label>
+        <input
+          id="edit-rounds-input"
+          type="number"
+          min="1"
+          max="99"
+          class="w-20 bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-2.5 py-1.5 text-center text-sm font-black text-white outline-none"
+        />
+      </div>
+
+      <!-- Add New Player -->
+      <form id="edit-add-player-form" class="flex gap-2 shrink-0">
+        <input
+          id="edit-new-player-name"
+          type="text"
+          maxlength="20"
+          placeholder="Add new player..."
+          autocomplete="off"
+          class="flex-1 min-w-0 bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white placeholder-slate-500 outline-none"
+        />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-emerald-400 font-bold text-sm border border-slate-700 transition">
+          + Add
+        </button>
+      </form>
+
+      <!-- Editable Player List -->
+      <div id="edit-players-list" class="space-y-2 overflow-y-auto flex-1 pr-1 min-h-[120px]">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Modal Actions -->
+      <div class="flex flex-col gap-2 pt-1 shrink-0">
+        <button id="btn-save-edit-players" type="button" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 transition">
+          Save Changes
+        </button>
+        <button id="btn-save-and-next-game" type="button" class="hidden w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-[0.98] text-slate-950 font-black text-sm shadow-lg transition">
+          Save &amp; Start Next Game →
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-800 border border-slate-700 text-white text-xs font-bold shadow-2xl">
     Copied!
@@ -430,6 +497,9 @@
     // Setup screen state
     let setupRounds = 15;
     let setupPlayers = ['Player 1', 'Player 2', 'Player 3'];
+
+    // Edit players modal draft state
+    let editPlayersDraft = [];
 
     // ==========================================
     // 3. DOM Helpers & UI Utilities
@@ -615,6 +685,7 @@
         name: name.trim(),
         order: index,
         score: 0,
+        wins: 0,
         status: 'in', // 'in' | 'banked' | 'busted'
         roundPoints: 0,
       }));
@@ -622,11 +693,14 @@
       const initialGame = {
         gameId,
         hostId: currentUser.uid,
+        gameNumber: 1,
         totalRounds,
         currentRound: 1,
         rollCount: 0,
         currentBank: 0,
         allowEarlyBank,
+        currentTurnPlayerId: players[0]?.id || null,
+        lastRollerId: null,
         status: 'playing', // 'playing' | 'round_over' | 'game_over'
         roundEndReason: null, // 'seven' | 'all_banked' | null
         rollHistory: [], // Array of { label, type }
@@ -707,11 +781,33 @@
     // ==========================================
     // 6. Game Rules & Host Actions
     // ==========================================
+    function getNextActivePlayerId(players, afterPlayerId) {
+      if (!players || players.length === 0) return null;
+      const ordered = [...players].sort((a, b) => a.order - b.order);
+      const startIdx = ordered.findIndex((p) => p.id === afterPlayerId);
+      for (let step = 1; step <= ordered.length; step++) {
+        const candidate = ordered[(startIdx + step) % ordered.length];
+        if (candidate.status === 'in') return candidate.id;
+      }
+      return null;
+    }
+
+    function awardGameWinners(players) {
+      if (!players || players.length === 0) return players;
+      const maxScore = Math.max(...players.map((p) => p.score));
+      return players.map((p) =>
+        p.score === maxScore ? { ...p, wins: (p.wins || 0) + 1 } : p
+      );
+    }
+
     function createUndoSnapshot(g) {
       return JSON.stringify({
+        gameNumber: g.gameNumber || 1,
         currentRound: g.currentRound,
         rollCount: g.rollCount,
         currentBank: g.currentBank,
+        currentTurnPlayerId: g.currentTurnPlayerId || null,
+        lastRollerId: g.lastRollerId || null,
         status: g.status,
         roundEndReason: g.roundEndReason,
         rollHistory: g.rollHistory,
@@ -746,6 +842,9 @@
       const snapshot = createUndoSnapshot(g);
       const nextStack = [...(g.historyStack || []), snapshot].slice(-25);
 
+      // Record who rolled this turn before advancing
+      const activeRollerId = g.currentTurnPlayerId || getNextActivePlayerId(g.players, null);
+      g.lastRollerId = activeRollerId;
       g.rollCount = nextRollNum;
 
       if (isSafeZone) {
@@ -757,6 +856,7 @@
           g.currentBank += num;
           g.rollHistory.push({ label: `+${num}`, type: 'normal' });
         }
+        g.currentTurnPlayerId = getNextActivePlayerId(g.players, activeRollerId);
       } else {
         if (rollValue === '7' || rollValue === 'BUST') {
           g.rollHistory.push({ label: 'BUST', type: 'bust' });
@@ -765,20 +865,30 @@
             p.status === 'in' ? { ...p, status: 'busted', roundPoints: 0 } : p
           );
           g.roundEndReason = 'seven';
-          g.status = g.currentRound >= g.totalRounds ? 'game_over' : 'round_over';
+          g.currentTurnPlayerId = null;
+          if (g.currentRound >= g.totalRounds) {
+            g.status = 'game_over';
+            g.players = awardGameWinners(g.players);
+          } else {
+            g.status = 'round_over';
+          }
         } else if (rollValue === 'DOUBLES') {
           g.currentBank = g.currentBank * 2;
           g.rollHistory.push({ label: '2x', type: 'doubles' });
+          g.currentTurnPlayerId = getNextActivePlayerId(g.players, activeRollerId);
         } else {
           const num = Number(rollValue);
           g.currentBank += num;
           g.rollHistory.push({ label: `+${num}`, type: 'normal' });
+          g.currentTurnPlayerId = getNextActivePlayerId(g.players, activeRollerId);
         }
       }
 
       await persistGameUpdate({
         rollCount: g.rollCount,
         currentBank: g.currentBank,
+        currentTurnPlayerId: g.currentTurnPlayerId,
+        lastRollerId: g.lastRollerId,
         rollHistory: g.rollHistory,
         players: g.players,
         status: g.status,
@@ -811,15 +921,33 @@
       const anyoneLeft = g.players.some((p) => p.status === 'in');
       if (!anyoneLeft) {
         g.roundEndReason = 'all_banked';
-        g.status = g.currentRound >= g.totalRounds ? 'game_over' : 'round_over';
+        g.currentTurnPlayerId = null;
+        if (g.currentRound >= g.totalRounds) {
+          g.status = 'game_over';
+          g.players = awardGameWinners(g.players);
+        } else {
+          g.status = 'round_over';
+        }
+      } else if (g.currentTurnPlayerId === target.id) {
+        // Pass turn immediately if the current roller banked
+        g.currentTurnPlayerId = getNextActivePlayerId(g.players, target.id);
       }
 
       await persistGameUpdate({
         players: g.players,
+        currentTurnPlayerId: g.currentTurnPlayerId,
         status: g.status,
         roundEndReason: g.roundEndReason,
         historyStack: nextStack,
       });
+    }
+
+    async function handleSetTurn(playerId) {
+      if (!currentGame || !isHostControlActive() || currentGame.status !== 'playing') return;
+      const target = currentGame.players.find((p) => p.id === playerId);
+      if (!target || target.status !== 'in' || currentGame.currentTurnPlayerId === playerId) return;
+      await persistGameUpdate({ currentTurnPlayerId: playerId });
+      showToast(`Turn set to ${target.name}`);
     }
 
     async function handleUndo() {
@@ -850,11 +978,13 @@
         status: 'in',
         roundPoints: 0,
       }));
+      const nextStarterId = getNextActivePlayerId(resetPlayers, g.lastRollerId || g.currentTurnPlayerId);
 
       await persistGameUpdate({
         currentRound: g.currentRound + 1,
         rollCount: 0,
         currentBank: 0,
+        currentTurnPlayerId: nextStarterId,
         status: 'playing',
         roundEndReason: null,
         rollHistory: [],
@@ -863,27 +993,164 @@
       });
     }
 
-    async function handlePlayAgain() {
+    async function handlePlayAgain(customPlayers = null, customRounds = null) {
       if (!currentGame || !isHostControlActive()) return;
 
-      const resetPlayers = currentGame.players.map((p) => ({
+      const sourcePlayers = customPlayers || currentGame.players;
+      const resetPlayers = sourcePlayers.map((p, idx) => ({
         ...p,
+        order: idx,
         score: 0,
+        wins: p.wins || 0,
         status: 'in',
         roundPoints: 0,
       }));
 
+      const nextGameNumber = (currentGame.gameNumber || 1) + 1;
+      const nextTotalRounds = customRounds || currentGame.totalRounds;
+      const firstPlayerId = resetPlayers[0]?.id || null;
+
       await persistGameUpdate({
+        gameNumber: nextGameNumber,
+        totalRounds: nextTotalRounds,
         currentRound: 1,
         rollCount: 0,
         currentBank: 0,
+        currentTurnPlayerId: firstPlayerId,
+        lastRollerId: null,
         status: 'playing',
         roundEndReason: null,
         rollHistory: [],
         players: resetPlayers,
         historyStack: [],
       });
-      showToast('New game started!');
+      showToast(`Game ${nextGameNumber} started!`);
+    }
+
+    // ==========================================
+    // 6b. Edit Players Modal Logic (Between Games / Live)
+    // ==========================================
+    function openEditPlayersModal() {
+      if (!currentGame || !isHostControlActive()) return;
+      const ordered = [...currentGame.players].sort((a, b) => a.order - b.order);
+      editPlayersDraft = ordered.map((p) => ({ ...p }));
+      document.getElementById('edit-rounds-input').value = currentGame.totalRounds;
+
+      const isGameOver = currentGame.status === 'game_over';
+      const nextGameNum = (currentGame.gameNumber || 1) + 1;
+      const btnSaveAndNext = document.getElementById('btn-save-and-next-game');
+      btnSaveAndNext.classList.toggle('hidden', !isGameOver);
+      btnSaveAndNext.textContent = `Save & Start Game ${nextGameNum} →`;
+
+      renderEditPlayersList();
+      document.getElementById('edit-players-modal').classList.remove('hidden');
+    }
+
+    function renderEditPlayersList() {
+      const list = document.getElementById('edit-players-list');
+      if (editPlayersDraft.length === 0) {
+        list.innerHTML = `<p class="text-center text-xs text-slate-500 py-4">Add at least 2 players.</p>`;
+        return;
+      }
+
+      list.innerHTML = editPlayersDraft.map((p, idx) => `
+        <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2">
+          <span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-400 text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+          <input
+            type="text"
+            maxlength="20"
+            value="${escapeHtml(p.name)}"
+            data-edit-name="${idx}"
+            class="flex-1 min-w-0 bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-lg px-2.5 py-1.5 text-sm font-bold text-white outline-none"
+          />
+          ${(p.wins || 0) > 0 ? `<span class="text-xs font-extrabold text-amber-300 shrink-0">🏆${p.wins > 1 ? p.wins : ''}</span>` : ''}
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-edit-up="${idx}" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white text-xs font-bold disabled:opacity-30" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" data-edit-down="${idx}" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white text-xs font-bold disabled:opacity-30" ${idx === editPlayersDraft.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" data-edit-remove="${idx}" class="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-edit-name]').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const i = Number(input.dataset.editName);
+          editPlayersDraft[i].name = e.target.value;
+        });
+      });
+
+      list.querySelectorAll('[data-edit-up]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.editUp);
+          if (i > 0) {
+            [editPlayersDraft[i - 1], editPlayersDraft[i]] = [editPlayersDraft[i], editPlayersDraft[i - 1]];
+            renderEditPlayersList();
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-edit-down]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.editDown);
+          if (i < editPlayersDraft.length - 1) {
+            [editPlayersDraft[i + 1], editPlayersDraft[i]] = [editPlayersDraft[i], editPlayersDraft[i + 1]];
+            renderEditPlayersList();
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-edit-remove]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.editRemove);
+          editPlayersDraft.splice(i, 1);
+          renderEditPlayersList();
+        });
+      });
+    }
+
+    async function saveEditedPlayers(startNextGameAfter = false) {
+      if (!currentGame || !isHostControlActive()) return;
+
+      const cleaned = editPlayersDraft
+        .map((p, idx) => ({
+          ...p,
+          name: (p.name || '').trim() || `Player ${idx + 1}`,
+          order: idx,
+          wins: p.wins || 0,
+        }));
+
+      if (cleaned.length < 2) {
+        showToast('Keep at least 2 players!');
+        return;
+      }
+
+      const roundsVal = parseInt(document.getElementById('edit-rounds-input').value, 10);
+      const nextTotalRounds = (!isNaN(roundsVal) && roundsVal >= 1 && roundsVal <= 99)
+        ? roundsVal
+        : currentGame.totalRounds;
+
+      document.getElementById('edit-players-modal').classList.add('hidden');
+
+      if (startNextGameAfter) {
+        await handlePlayAgain(cleaned, nextTotalRounds);
+        return;
+      }
+
+      // Ensure currentTurnPlayerId still points to a valid active player if playing
+      let nextTurnId = currentGame.currentTurnPlayerId;
+      if (currentGame.status === 'playing') {
+        const stillValid = cleaned.some((p) => p.id === nextTurnId && p.status === 'in');
+        if (!stillValid) {
+          nextTurnId = getNextActivePlayerId(cleaned, null);
+        }
+      }
+
+      await persistGameUpdate({
+        players: cleaned,
+        totalRounds: nextTotalRounds,
+        currentTurnPlayerId: nextTurnId,
+      });
+      showToast('Players & rounds updated!');
     }
 
     // ==========================================
@@ -894,9 +1161,11 @@
       const g = currentGame;
       const hostUser = isHostUser();
       const hostActive = isHostControlActive();
+      const gameNum = g.gameNumber || 1;
 
       // Top bar & Preview Banner
       document.getElementById('hdr-game-code').textContent = g.gameId;
+      document.getElementById('hdr-game-num').textContent = `GAME ${gameNum}`;
       document.getElementById('preview-mode-banner').classList.toggle('hidden', !isPreviewingViewer);
 
       const roleBadge = document.getElementById('hdr-role-badge');
@@ -909,8 +1178,8 @@
       }
 
       // Host-only top bar buttons
-      const btnPreview = document.getElementById('btn-preview-viewer');
-      btnPreview.classList.toggle('hidden', !hostActive);
+      document.getElementById('btn-preview-viewer').classList.toggle('hidden', !hostActive);
+      document.getElementById('btn-edit-players').classList.toggle('hidden', !hostActive);
 
       const hasUndo = Boolean(g.historyStack && g.historyStack.length > 0);
       document.querySelectorAll('.btn-undo-action').forEach((btn) => {
@@ -924,8 +1193,13 @@
       const nextRollIsDanger = g.rollCount >= 3;
       const zoneBadge = document.getElementById('hdr-zone-badge');
       if (nextRollIsDanger) {
-        // 6 of 36 outcomes on two 6-sided dice = 16.7% (1 in 6)
-        zoneBadge.textContent = 'DANGER • 16.7% (1/6) 7';
+        // Each individual roll is always 1/6 (16.7%), while cumulative probability of at least one 7
+        // across k danger-zone rolls is 1 - (5/6)^k.
+        const upcomingDangerRollNum = (g.rollCount - 3) + 1;
+        const streakOddsPct = Math.round((1 - Math.pow(5 / 6, upcomingDangerRollNum)) * 100);
+        zoneBadge.textContent = upcomingDangerRollNum === 1
+          ? 'DANGER • 16.7% 7'
+          : `DANGER • 16.7% next • ${streakOddsPct}% streak`;
         zoneBadge.className = 'text-[11px] lg:text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/40';
       } else {
         zoneBadge.textContent = 'SAFE';
@@ -987,14 +1261,16 @@
         gameOverBanner.classList.remove('hidden');
         const maxScore = Math.max(...g.players.map((p) => p.score));
         const winners = g.players.filter((p) => p.score === maxScore);
+        document.getElementById('game-over-label').textContent = `Game ${gameNum} Over`;
         document.getElementById('winner-name').textContent = winners.map((w) => w.name).join(' & ');
         document.getElementById('winner-score').textContent = `${maxScore.toLocaleString()} points${winners.length > 1 ? ' (Tie!)' : ''}`;
+        document.getElementById('btn-play-again').textContent = `Start Game ${gameNum + 1} →`;
         gameOverHostActions.classList.toggle('hidden', !hostActive);
       } else {
         gameOverBanner.classList.add('hidden');
       }
 
-      // Host Smart Roll Pad (Fixed 4x3 Layout, Dynamic Colors & Disabled States)
+      // Host Smart Roll Pad (Fixed 4x3 Square Layout, Dynamic Colors & Disabled States)
       const rollPad = document.getElementById('host-roll-pad');
       const showRollPad = hostActive && g.status === 'playing';
       rollPad.classList.toggle('hidden', !showRollPad);
@@ -1002,13 +1278,13 @@
         const roll7Sub = document.getElementById('roll-7-sub');
         if (roll7Sub) roll7Sub.textContent = nextRollIsDanger ? 'BUST' : '+70';
 
-        const baseCls = 'roll-btn h-14 rounded-2xl border transition flex flex-col items-center justify-center leading-tight';
-        const normalCls = `${baseCls} bg-slate-800 hover:bg-slate-700 active:scale-95 font-extrabold text-lg text-white border-slate-700`;
-        const disabledCls = `${baseCls} bg-slate-900/50 text-slate-600 border-slate-800/60 font-bold text-lg cursor-not-allowed opacity-45`;
-        const safe7Cls = `${baseCls} bg-emerald-500 hover:bg-emerald-400 active:scale-95 font-black text-lg text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20`;
-        const danger7Cls = `${baseCls} bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 active:scale-95 font-black text-lg text-white border-rose-400 shadow-lg shadow-rose-500/25`;
-        const activeDoubleCls = `${baseCls} bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 font-black text-sm text-slate-950 border-amber-300 shadow-lg shadow-amber-500/20`;
-        const disabledDoubleCls = `${baseCls} bg-slate-900/50 text-slate-600 border-slate-800/60 font-bold text-sm cursor-not-allowed opacity-45`;
+        const baseCls = 'roll-btn aspect-square w-full rounded-2xl border transition flex flex-col items-center justify-center leading-none';
+        const normalCls = `${baseCls} bg-slate-800 hover:bg-slate-700 active:scale-95 font-extrabold text-2xl sm:text-3xl text-white border-slate-700`;
+        const disabledCls = `${baseCls} bg-slate-900/50 text-slate-600 border-slate-800/60 font-bold text-2xl sm:text-3xl cursor-not-allowed opacity-45`;
+        const safe7Cls = `${baseCls} gap-0.5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 font-black text-2xl sm:text-3xl text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20`;
+        const danger7Cls = `${baseCls} gap-0.5 bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 active:scale-95 font-black text-2xl sm:text-3xl text-white border-rose-400 shadow-lg shadow-rose-500/25`;
+        const activeDoubleCls = `${baseCls} gap-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 font-black text-base sm:text-lg text-slate-950 border-amber-300 shadow-lg shadow-amber-500/20`;
+        const disabledDoubleCls = `${baseCls} gap-0.5 bg-slate-900/50 text-slate-600 border-slate-800/60 font-bold text-base sm:text-lg cursor-not-allowed opacity-45`;
 
         document.querySelectorAll('#pad-unified .roll-btn').forEach((btn) => {
           const val = btn.dataset.roll;
@@ -1057,12 +1333,17 @@
       const numAtTop = g.players.filter((p) => p.score === topScore).length;
 
       const canBankNow = g.status === 'playing' && g.currentBank > 0 && (g.rollCount >= 3 || g.allowEarlyBank);
+      const activeTurnId = g.status === 'playing'
+        ? (g.currentTurnPlayerId || getNextActivePlayerId(g.players, null))
+        : null;
 
       container.innerHTML = sortedPlayers.map((p) => {
         const isIn = p.status === 'in';
         const isBanked = p.status === 'banked';
         const isBusted = p.status === 'busted';
+        const isCurrentTurn = isIn && activeTurnId === p.id;
         const projectedScore = isIn ? p.score + g.currentBank : p.score;
+        const wins = p.wins || 0;
 
         // Points needed to take the lead text
         let leadText = '';
@@ -1078,20 +1359,14 @@
           const neededToLead = (topScore - p.score) + 1;
           leadText = `Need +${neededToLead.toLocaleString()} to lead`;
           if (isIn && g.currentBank > 0) {
-            if (projectedScore > topScore) {
-              leadText += ' • Bank takes lead!';
-            } else {
-              const moreNeeded = (topScore - projectedScore) + 1;
-              leadText += ` (${moreNeeded.toLocaleString()} more in bank)`;
-            }
-          }
-        }
-
-        // Card styling by status
+        // Card styling by status & turn highlight
         let cardCls = 'bg-slate-900/95 border-slate-700/80';
         let statusPill = `<span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">IN</span>`;
 
-        if (isBanked) {
+        if (isCurrentTurn) {
+          cardCls = 'bg-amber-500/10 border-amber-400/80 ring-2 ring-amber-400/40 shadow-lg shadow-amber-500/10';
+          statusPill = `<span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 shadow-sm">🎲 TURN</span>`;
+        } else if (isBanked) {
           cardCls = 'bg-emerald-950/35 border-emerald-500/40';
           statusPill = `<span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">BANKED +${p.roundPoints.toLocaleString()}</span>`;
         } else if (isBusted) {
@@ -1099,7 +1374,12 @@
           statusPill = `<span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40">BUSTED</span>`;
         }
 
+        const winBadge = wins > 0
+          ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] lg:text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0" title="${wins} game win${wins > 1 ? 's' : ''}">🏆${wins > 1 ? '×' + wins : ''}</span>`
+          : '';
+
         const showBankBtn = hostActive && isIn && g.status === 'playing';
+        const canTapTurn = hostActive && isIn && g.status === 'playing' && !isCurrentTurn;
 
         // Larger typography in Viewer mode & Desktop layout
         const cardPadCls = hostActive ? 'p-3.5 lg:p-4' : 'p-4 lg:p-5';
@@ -1111,9 +1391,10 @@
         return `
           <div class="rounded-2xl border ${cardPadCls} shadow-md transition ${cardCls}">
             <div class="flex items-center justify-between gap-2 lg:gap-4">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
+              <div class="min-w-0 flex-1 ${canTapTurn ? 'cursor-pointer' : ''}" ${canTapTurn ? `data-set-turn="${p.id}" title="Tap to set as current roller"` : ''}>
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                   <span class="font-extrabold ${nameSizeCls} text-white truncate">${escapeHtml(p.name)}</span>
+                  ${winBadge}
                   ${statusPill}
                 </div>
                 <p class="${leadSizeCls} font-medium text-slate-400 mt-0.5">${leadText}</p>
@@ -1156,6 +1437,13 @@
       container.querySelectorAll('[data-bank-player]').forEach((btn) => {
         btn.addEventListener('click', () => {
           handleBankPlayer(btn.dataset.bankPlayer);
+        });
+      });
+
+      // Allow Host to tap any active player's name to manually adjust turn if needed
+      container.querySelectorAll('[data-set-turn]').forEach((el) => {
+        el.addEventListener('click', () => {
+          handleSetTurn(el.dataset.setTurn);
         });
       });
     }
@@ -1271,7 +1559,39 @@
       btn.addEventListener('click', handleUndo);
     });
     document.getElementById('btn-next-round').addEventListener('click', handleStartNextRound);
-    document.getElementById('btn-play-again').addEventListener('click', handlePlayAgain);
+    document.getElementById('btn-play-again').addEventListener('click', () => handlePlayAgain());
+
+    // Edit Players Modal listeners
+    document.getElementById('btn-edit-players').addEventListener('click', openEditPlayersModal);
+    document.getElementById('btn-edit-players-gameover').addEventListener('click', openEditPlayersModal);
+    document.getElementById('btn-close-edit-players').addEventListener('click', () => {
+      document.getElementById('edit-players-modal').classList.add('hidden');
+    });
+    document.getElementById('edit-players-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'edit-players-modal') {
+        e.currentTarget.classList.add('hidden');
+      }
+    });
+    document.getElementById('edit-add-player-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('edit-new-player-name');
+      const name = input.value.trim();
+      if (!name) return;
+      editPlayersDraft.push({
+        id: `p_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+        name,
+        order: editPlayersDraft.length,
+        score: 0,
+        wins: 0,
+        status: 'in',
+        roundPoints: 0,
+      });
+      input.value = '';
+      renderEditPlayersList();
+      input.focus();
+    });
+    document.getElementById('btn-save-edit-players').addEventListener('click', () => saveEditedPlayers(false));
+    document.getElementById('btn-save-and-next-game').addEventListener('click', () => saveEditedPlayers(true));
 
     document.querySelectorAll('.roll-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
