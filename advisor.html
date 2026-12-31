@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BANK! — Strategy Mirror</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #090b10;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .stealth-glow-safe     { box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.35); }
+    .stealth-glow-hold     { box-shadow: inset 0 0 0 2px rgba(100, 116, 139, 0.3); }
+    .stealth-glow-consider { box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.5); }
+    .stealth-glow-bank     { box-shadow: inset 0 0 0 3px rgba(16, 185, 129, 0.85); }
+    .stealth-glow-must     { box-shadow: inset 0 0 0 3px rgba(244, 63, 94, 0.85); }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30">
+
+  <!-- JOIN SCREEN -->
+  <div id="join-screen" class="min-h-screen flex flex-col items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-black tracking-tight text-white">BANK! <span class="text-emerald-400">Advisor</span></h1>
+          <p class="text-xs text-slate-400 mt-0.5">Live read-only strategy mirror</p>
+        </div>
+        <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">Mirror</span>
+      </div>
+
+      <form id="join-form" class="space-y-3">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">4-Digit Game Code</label>
+        <input
+          id="code-input"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="4"
+          placeholder="1234"
+          autocomplete="off"
+          class="w-full text-center text-3xl font-black tracking-[0.35em] bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-2xl py-3.5 text-white placeholder-slate-600 outline-none transition"
+        />
+        <button id="join-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] text-slate-950 font-black text-base shadow-lg shadow-emerald-500/20 transition">
+          Connect to Live Game
+        </button>
+      </form>
+
+      <div id="join-error" class="hidden text-xs font-semibold text-rose-300 bg-rose-950/60 border border-rose-800/70 rounded-xl p-3"></div>
+
+      <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+        <button id="demo-btn" type="button" class="text-cyan-400 hover:text-cyan-300 font-bold">Try Demo Simulator</button>
+        <a href="./index.html" class="text-slate-400 hover:text-slate-200 font-semibold">Open Scoreboard →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SCREEN -->
+  <div id="app-screen" class="hidden min-h-screen flex flex-col">
+
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-20 bg-slate-950/95 backdrop-blur border-b border-slate-800/80 px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="leave-btn" title="Leave Room" class="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white text-xs">🏠</button>
+        <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="room-badge" class="font-mono text-xs font-black text-white">----</span>
+        </div>
+        <span id="round-badge" class="text-xs font-bold text-slate-400 truncate">Rd 1/15</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="vibe-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-400 border border-slate-700">
+          Vibe: ON
+        </button>
+        <button id="mode-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-white border border-slate-700">
+          Stealth
+        </button>
+      </div>
+    </header>
+
+    <!-- PLAYER CHOOSER BAR -->
+    <div id="chooser-bar" class="px-3 py-2 bg-slate-900/75 border-b border-slate-800/70 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 shrink-0">You:</span>
+      <div id="player-pills" class="flex items-center gap-1.5"></div>
+    </div>
+
+    <!-- DEMO CONTROLS -->
+    <div id="demo-bar" class="hidden px-3 py-2 bg-cyan-950/50 border-b border-cyan-900/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span class="font-black text-cyan-300">DEMO</span>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" onclick="demoRoll('normal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold">+Roll</button>
+        <button type="button" onclick="demoRoll('double')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-black">2×</button>
+        <button type="button" onclick="demoRoll('seven')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-black">7</button>
+        <button type="button" onclick="demoRivalBank()" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">Rival Banks</button>
+        <button type="button" onclick="demoNextRound()" class="px-2.5 py-1 rounded-lg bg-cyan-600 text-slate-950 font-black">Next Rd</button>
+      </div>
+    </div>
+
+    <!-- FULL DASHBOARD MODE -->
+    <main id="dashboard-view" class="flex-1 p-3 max-w-lg w-full mx-auto space-y-3 pb-8">
+
+      <!-- LIVE SIGNAL BANNER -->
+      <div id="signal-card" class="rounded-3xl p-5 border-2 transition-all duration-300 bg-slate-900 border-slate-800 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span id="signal-tag" class="text-[11px] font-black uppercase tracking-widest opacity-80">STRATEGY</span>
+          <span id="phase-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-black/30">Roll 0</span>
+        </div>
+        <div id="signal-title" class="text-3xl font-black tracking-tight leading-tight">SELECT YOUR NAME</div>
+        <p id="signal-reason" class="text-sm mt-1.5 opacity-90 leading-snug">Tap your name above to personalize alerts.</p>
+      </div>
+
+      <!-- 3-CARD METRICS -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Bank Pot</div>
+          <div id="pot-val" class="text-2xl font-black tabular-nums text-white mt-0.5">0</div>
+          <div id="double-val" class="text-[11px] font-bold text-amber-400">2× → 0</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Lead / Gap</div>
+          <div id="gap-val" class="text-2xl font-black tabular-nums text-white mt-0.5">--</div>
+          <div id="proj-val" class="text-[11px] font-semibold text-cyan-400">With bank: --</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Next Roll</div>
+          <div id="bust-val" class="text-2xl font-black tabular-nums text-emerald-400 mt-0.5">0%</div>
+          <div id="streak-val" class="text-[11px] font-semibold text-slate-400">Safe zone</div>
+        </div>
+      </div>
+
+      <!-- TACTICAL CONTEXT & LAST 5 ROLLS -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-400">Rivals Status</span>
+          <span id="rivals-status" class="font-bold text-slate-200">--</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Target Threshold</span>
+          <span id="target-status" class="font-bold text-cyan-300">--</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Math Check</span>
+          <span id="ev-status" class="font-bold text-emerald-400">--</span>
+        </div>
+        <div class="pt-2 border-t border-slate-800 flex items-center gap-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 shrink-0">Last 5:</span>
+          <div id="last-5-rolls" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1">
+            <span class="text-slate-600 italic">No rolls yet</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE STANDINGS -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="px-3.5 py-2 border-b border-slate-800 flex justify-between items-center">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Standings</span>
+          <span class="text-[11px] text-slate-500">Tap row to switch player</span>
+        </div>
+        <div id="standings-list" class="divide-y divide-slate-800/70"></div>
+      </div>
+    </main>
+
+    <!-- STEALTH MODE -->
+    <main id="stealth-view" class="hidden flex-1 flex flex-col items-center justify-center p-6 bg-black select-none transition-all duration-300">
+      <div class="flex flex-col items-center text-center space-y-7 w-full max-w-xs">
+        <!-- Minimal Signal Orb -->
+        <div id="stealth-dot" class="w-20 h-20 rounded-full bg-slate-800 transition-all duration-300 flex items-center justify-center shadow-lg">
+          <span id="stealth-code" class="text-xs font-mono font-black tracking-wider text-black/85">WAIT</span>
+        </div>
+
+        <!-- Dim Micro Telemetry -->
+        <div class="grid grid-cols-3 gap-4 w-full text-center opacity-40">
+          <div>
+            <div class="text-[10px] text-slate-500 uppercase font-bold">Pot</div>
+            <div id="stealth-pot" class="font-mono text-sm text-slate-200">0</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-500 uppercase font-bold">Gap</div>
+            <div id="stealth-gap" class="font-mono text-sm text-slate-200">--</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-500 uppercase font-bold">Rd</div>
+            <div id="stealth-rd" class="font-mono text-sm text-slate-200">1/15</div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-700">Tap "Full" above to exit stealth.</p>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAVLqCOqU5DrAE1mrZg9C30B4F3xrWv-hg",
+      authDomain: "bank--bs.firebaseapp.com",
+      projectId: "bank--bs",
+      storageBucket: "bank--bs.firebasestorage.app",
+      messagingSenderId: "368340083342",
+      appId: "1:368340083342:web:091b6877b34aa4a1441fdf",
+      measurementId: "G-PECD1P3730"
+    };
+
+    const appId = 'bank-dice-game';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentGameId = null;
+    let currentGame = null;
+    let selectedPlayerId = localStorage.getItem('bank_advisor_player_id') || null;
+    let unsubscribe = null;
+    let isStealth = false;
+    let vibeEnabled = true;
+    let lastSignalKey = null;
+    let isDemo = false;
+
+    const el = (id) => document.getElementById(id);
+    const authReady = signInAnonymously(auth).catch(err => console.error('Auth error:', err));
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Auto-join from ?game=1234
+    const urlGame = new URLSearchParams(window.location.search).get('game');
+    if (urlGame) {
+      el('code-input').value = urlGame.trim();
+      setTimeout(() => connectToGame(urlGame.trim()), 200);
+    }
+
+    // Events
+    el('join-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      connectToGame(el('code-input').value.trim());
+    });
+    el('demo-btn').addEventListener('click', startDemo);
+    el('leave-btn').addEventListener('click', leaveGame);
+
+    el('mode-btn').addEventListener('click', () => {
+      isStealth = !isStealth;
+      el('mode-btn').textContent = isStealth ? 'Full' : 'Stealth';
+      el('dashboard-view').classList.toggle('hidden', isStealth);
+      el('stealth-view').classList.toggle('hidden', !isStealth);
+      el('chooser-bar').classList.toggle('hidden', isStealth);
+      if (isDemo) el('demo-bar').classList.toggle('hidden', isStealth);
+      if (currentGame) renderUI(currentGame);
+    });
+
+    el('vibe-btn').addEventListener('click', () => {
+      vibeEnabled = !vibeEnabled;
+      el('vibe-btn').textContent = vibeEnabled ? 'Vibe: ON' : 'Vibe: OFF';
+      el('vibe-btn').className = vibeEnabled
+        ? 'px-2.5 py-1.5 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-400 border border-slate-700'
+        : 'px-2.5 py-1.5 rounded-lg bg-slate-900 text-[11px] font-bold text-slate-500 border border-slate-800';
+      if (vibeEnabled && navigator.vibrate) navigator.vibrate(40);
+    });
+
+    function showJoinError(msg) {
+      const box = el('join-error');
+      if (!msg) { box.classList.add('hidden'); return; }
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    async function connectToGame(rawCode) {
+      const code = String(rawCode || '').trim().toUpperCase();
+      if (code.length < 4) return showJoinError('Enter a valid 4-digit game code.');
+      showJoinError('');
+      el('join-btn').textContent = 'Connecting...';
+      el('join-btn').disabled = true;
+
+      try {
+        await authReady;
+        if (unsubscribe) unsubscribe();
+        isDemo = false;
+        currentGameId = code;
+
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'bank_games', code);
+        unsubscribe = onSnapshot(ref, (snap) => {
+          if (!snap.exists()) {
+            showJoinError(`Game "${code}" not found.`);
+            leaveGame();
+            return;
+          }
+          currentGame = snap.data();
+          el('join-screen').classList.add('hidden');
+          el('app-screen').classList.remove('hidden');
+          el('demo-bar').classList.add('hidden');
+          el('room-badge').textContent = code;
+          renderUI(currentGame);
+        }, (err) => {
+          showJoinError(`Sync error: ${err.message}`);
+          leaveGame();
+        });
+      } catch (err) {
+        showJoinError(`Connection failed: ${err.message}`);
+      } finally {
+        el('join-btn').textContent = 'Connect to Live Game';
+        el('join-btn').disabled = false;
+      }
+    }
+
+    function leaveGame() {
+      if (unsubscribe) unsubscribe();
+      unsubscribe = null;
+      isDemo = false;
+      currentGameId = null;
+      currentGame = null;
+      el('app-screen').classList.add('hidden');
+      el('join-screen').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // Strategy Engine (Exact BANK! Rules)
+    // ==========================================
+    function evaluateStrategy(g, myId) {
+      const players = g.players || [];
+      const me = players.find(p => p.id === myId);
+      const pot = g.currentBank || 0;
+      const round = g.currentRound || 1;
+      const totalRounds = g.totalRounds || 15;
+      const rollCount = g.rollCount || 0;
+
+      if (!me) {
+        return { key: 'PICK', level: 'hold', stealth: 'PICK', title: 'CHOOSE YOUR NAME', reason: 'Tap your name above to start live alerts.', target: '--' };
+      }
+      if (g.status === 'game_over') {
+        const maxScore = Math.max(...players.map(p => p.score));
+        const won = me.score === maxScore;
+        return { key: 'END', level: won ? 'bank' : 'hold', stealth: won ? 'WIN' : 'END', title: won ? 'GAME OVER — YOU WON!' : 'GAME OVER', reason: `Final score: ${me.score.toLocaleString()} pts.`, target: '--' };
+      }
+      if (g.status === 'round_over') {
+        return {
+          key: 'RDOVER', level: 'hold', stealth: 'NEXT',
+          title: g.roundEndReason === 'seven' ? 'ROUND OVER — 7 ROLLED' : 'ROUND OVER — ALL BANKED',
+          reason: `Waiting for host to start Round ${round + 1}.`,
+          target: '--'
+        };
+      }
+      if (me.status === 'banked') {
+        return { key: 'BANKED', level: 'safe', stealth: 'DONE', title: `BANKED +${(me.roundPoints || 0).toLocaleString()} ✓`, reason: `Locked in at ${me.score.toLocaleString()} pts. Root for a 7!`, target: '--' };
+      }
+      if (me.status === 'busted') {
+        return { key: 'BUSTED', level: 'must', stealth: 'BUST', title: 'BUSTED (0 PTS)', reason: `Wait for the next round to reset.`, target: '--' };
+      }
+      if (rollCount === 0) {
+        return { key: 'WAIT', level: 'hold', stealth: 'WAIT', title: 'WAITING FOR ROLL 1', reason: `Round ${round} of ${totalRounds}. Rolls 1–3 are 100% safe.`, target: 'Never bank' };
+      }
+      if (rollCount < 3) {
+        return { key: 'SAFE', level: 'safe', stealth: 'SAFE', title: 'SAFE — STAY IN', reason: `Roll ${rollCount} of 3 safe rolls done. Zero bust risk; a 7 adds +70!`, target: 'Never bank' };
+      }
+
+      // DANGER ZONE NEXT (rollCount >= 3, banking is open, next roll has 16.7% 7 risk)
+      const others = players.filter(p => p.id !== me.id);
+      const othersSorted = [...others].sort((a, b) => b.score - a.score);
+      const topRival = othersSorted[0] || { name: 'None', score: 0, status: 'in' };
+      const othersIn = others.filter(p => p.status === 'in');
+      const othersBanked = others.filter(p => p.status === 'banked');
+      const highestBankedScore = othersBanked.reduce((m, p) => Math.max(m, p.score), -1);
+      const highestInScore = othersIn.reduce((m, p) => Math.max(m, p.score), -1);
+
+      const isLeading = me.score >= topRival.score;
+      const gapToLead = topRival.score - me.score;
+      const projectedMe = me.score + pot;
+      const roundsLeft = Math.max(0, totalRounds - round);
+      const progress = round / Math.max(1, totalRounds);
+
+      // 1. FINAL ROUND (Win or Bust)
+      if (roundsLeft === 0) {
+        const mustBeat = Math.max(highestBankedScore, 0);
+        if (projectedMe <= mustBeat) {
+          return {
+            key: 'MUST_ROLL', level: 'must', stealth: 'ROLL',
+            title: 'WIN OR BUST — STAY IN',
+            reason: `Final round! Banking gives ${projectedMe.toLocaleString()}, still behind ${mustBeat.toLocaleString()}. You must roll.`,
+            target: `${(mustBeat - me.score + 1).toLocaleString()}+`
+          };
+        }
+        if (othersIn.length === 0) {
+          return {
+            key: 'CLINCH', level: 'bank', stealth: 'BANK',
+            title: 'BANK NOW — CLINCH WIN!',
+            reason: `You're the last one in and ${projectedMe.toLocaleString()} beats everyone. Lock it in!`,
+            target: 'Win now'
+          };
+        }
+        if (projectedMe > highestInScore && pot >= 100) {
+          return {
+            key: 'FINAL_BANK', level: 'bank', stealth: 'BANK',
+            title: 'BANK NOW! (FORCE RISK)',
+            reason: `Locks in ${projectedMe.toLocaleString()} (1st place) and forces ${othersIn.length} rival(s) into a 1-in-6 bust risk.`,
+            target: '100+'
+          };
+        }
+        return {
+          key: 'FINAL_WATCH', level: 'consider', stealth: 'WATCH',
+          title: 'WATCH RIVALS CLOSELY',
+          reason: `Banking puts you at ${projectedMe.toLocaleString()}, but ${othersIn.length} rival(s) are still in (top base: ${highestInScore.toLocaleString()}).`,
+          target: 'Beat rivals'
+        };
+      }
+
+      // 2. EARLY GAME (First ~1/3 of rounds)
+      if (progress <= 0.35) {
+        const target = 240;
+        if (pot >= target) {
+          return { key: 'EARLY_BANK', level: 'bank', stealth: 'BANK', title: 'BANK NOW!', reason: `Big early pot (${pot.toLocaleString()}). Lock in a cushion so you can play defense later.`, target: `${target}+` };
+        }
+        if (pot >= 140) {
+          return { key: 'EARLY_CONS', level: 'consider', stealth: 'HOLD?', title: 'PUSH OR BANK', reason: `Solid early pot (${pot.toLocaleString()}), though 1 double jumps it to ${(pot * 2).toLocaleString()}.`, target: `${target}+` };
+        }
+        return { key: 'EARLY_HOLD', level: 'hold', stealth: 'PUSH', title: 'HOLD / PUSH FOR DOUBLE', reason: `Pot (${pot.toLocaleString()}) is small for early game. Hunt for a double (${(pot * 2).toLocaleString()}).`, target: `${target}+` };
+      }
+
+      // 3. MID & LATE GAME — LEADING
+      if (isLeading) {
+        const bankThresh = roundsLeft <= 1 ? 140 : 190;
+        const consThresh = roundsLeft <= 1 ? 90 : 130;
+
+        if (topRival.status === 'banked' && pot >= 70) {
+          return {
+            key: 'SHADOW_BANK', level: 'bank', stealth: 'BANK',
+            title: 'BANK NOW! (SHADOW #2)',
+            reason: `${topRival.name} (#2) just banked. Lock in +${pot.toLocaleString()} now to protect your lead with zero extra risk.`,
+            target: 'Shadow #2'
+          };
+        }
+        if (pot >= bankThresh) {
+          return {
+            key: 'LEAD_BANK', level: 'bank', stealth: 'BANK',
+            title: 'BANK NOW! (DEFENSE)',
+            reason: `Leading by +${(-gapToLead).toLocaleString()}. Banking puts you at ${projectedMe.toLocaleString()} and forces rivals to gamble.`,
+            target: `${bankThresh}+`
+          };
+        }
+        if (pot >= consThresh) {
+          return {
+            key: 'LEAD_CONS', level: 'consider', stealth: 'WATCH',
+            title: 'CONSIDER BANKING',
+            reason: `Good defensive pot (+${pot.toLocaleString()}). If ${topRival.name} banks, follow immediately.`,
+            target: `${bankThresh}+`
+          };
+        }
+        return {
+          key: 'LEAD_HOLD', level: 'hold', stealth: 'HOLD',
+          title: 'HOLD — TOO SMALL',
+          reason: `Pot (${pot.toLocaleString()}) isn't big enough to give up the round yet. Watch ${topRival.name}.`,
+          target: `${bankThresh}+`
+        };
+      }
+
+      // 4. MID & LATE GAME — TRAILING
+      const trailThresh = roundsLeft <= 1 ? Math.max(180, Math.round(gapToLead * 0.75)) : 240;
+
+      if (topRival.status === 'banked' && projectedMe > topRival.score) {
+        return {
+          key: 'PASS_BANK', level: 'bank', stealth: 'BANK',
+          title: 'BANK NOW — TAKE 1ST!',
+          reason: `${topRival.name} already banked. Locking in +${pot.toLocaleString()} jumps you into 1st (${projectedMe.toLocaleString()} vs ${topRival.score.toLocaleString()})!`,
+          target: `${(gapToLead + 1).toLocaleString()}+`
+        };
+      }
+      if (pot >= trailThresh) {
+        return {
+          key: 'TRAIL_BANK', level: 'bank', stealth: 'BANK',
+          title: 'BANK NOW!',
+          reason: `Strong catch-up pot (+${pot.toLocaleString()}). Cuts your deficit cleanly without risking a 7.`,
+          target: `${trailThresh}+`
+        };
+      }
+      if (topRival.status === 'banked' && pot >= 130) {
+        return {
+          key: 'TRAIL_CONS', level: 'consider', stealth: 'PUSH?',
+          title: 'PUSH 1 MORE OR BANK',
+          reason: `Leader already banked. One double (${(pot * 2).toLocaleString()}) swings the game, or bank +${pot.toLocaleString()} now.`,
+          target: `${(gapToLead + 1).toLocaleString()}+`
+        };
+      }
+      return {
+        key: 'TRAIL_HOLD', level: 'hold', stealth: 'PUSH',
+        title: 'STAY IN — NEED VARIANCE',
+        reason: `Trailing ${topRival.name} by ${gapToLead.toLocaleString()}. Let the leader bank first or hunt for a double (${(pot * 2).toLocaleString()}).`,
+        target: `${trailThresh}+`
+      };
+    }
+
+    // ==========================================
+    // Render UI
+    // ==========================================
+    function renderUI(g) {
+      const players = g.players || [];
+      if (players.length && (!selectedPlayerId || !players.some(p => p.id === selectedPlayerId))) {
+        selectedPlayerId = players[0].id;
+      }
+
+      const pot = g.currentBank || 0;
+      const round = g.currentRound || 1;
+      const totalRounds = g.totalRounds || 15;
+      const rollCount = g.rollCount || 0;
+
+      el('round-badge').textContent = `Rd ${round}/${totalRounds}`;
+      el('stealth-rd').textContent = `${round}/${totalRounds}`;
+
+      // Player Chooser Pills
+      el('player-pills').innerHTML = players.map(p => {
+        const active = p.id === selectedPlayerId;
+        const suffix = p.status === 'banked' ? ' ✓' : (p.status === 'busted' ? ' ✕' : '');
+        return `<button type="button" onclick="selectPlayer('${p.id}')"
+          class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 transition ${active
+            ? 'bg-emerald-500 text-slate-950'
+            : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
+          ${escapeHtml(p.name)}${suffix}
+        </button>`;
+      }).join('');
+
+      const advice = evaluateStrategy(g, selectedPlayerId);
+
+      // Vibrate when flipping into BANK NOW
+      if (vibeEnabled && advice.level === 'bank' && lastSignalKey !== advice.key && navigator.vibrate) {
+        navigator.vibrate([120, 60, 120]);
+      }
+      lastSignalKey = advice.key;
+
+      const themes = {
+        safe:     { card: 'bg-sky-950/70 border-sky-500/60 text-sky-100',       dot: 'bg-sky-400',     glow: 'stealth-glow-safe' },
+        hold:     { card: 'bg-slate-900 border-slate-700 text-slate-100',        dot: 'bg-slate-600',   glow: 'stealth-glow-hold' },
+        consider: { card: 'bg-amber-950/70 border-amber-500/70 text-amber-100',  dot: 'bg-amber-400',   glow: 'stealth-glow-consider' },
+        bank:     { card: 'bg-emerald-950/80 border-emerald-400 text-emerald-50', dot: 'bg-emerald-400', glow: 'stealth-glow-bank' },
+        must:     { card: 'bg-rose-950/80 border-rose-500 text-rose-50',         dot: 'bg-rose-500',    glow: 'stealth-glow-must' }
+      };
+      const t = themes[advice.level] || themes.hold;
+
+      const me = players.find(p => p.id === selectedPlayerId);
+      el('signal-card').className = `rounded-3xl p-5 border-2 transition-all duration-300 shadow-xl ${t.card}`;
+      el('signal-tag').textContent = me ? `FOR ${me.name.toUpperCase()}` : 'STRATEGY';
+      el('phase-badge').textContent = rollCount >= 3 ? `DANGER • Roll ${rollCount}` : `SAFE • Roll ${rollCount}`;
+      el('signal-title').textContent = advice.title;
+      el('signal-reason').textContent = advice.reason;
+
+      // Stealth View
+      el('stealth-view').className = `${isStealth ? 'flex' : 'hidden'} flex-1 flex-col items-center justify-center p-6 bg-black select-none transition-all duration-300 ${t.glow}`;
+      el('stealth-dot').className = `w-20 h-20 rounded-full transition-all duration-300 flex items-center justify-center shadow-lg ${t.dot}`;
+      el('stealth-code').textContent = advice.stealth;
+
+      // Metrics
+      el('pot-val').textContent = pot.toLocaleString();
+      el('double-val').textContent = `2× → ${(pot * 2).toLocaleString()}`;
+      el('stealth-pot').textContent = pot.toLocaleString();
+
+      const others = players.filter(p => p.id !== selectedPlayerId);
+      const topRivalScore = others.reduce((m, p) => Math.max(m, p.score), 0);
+      if (me) {
+        const diff = me.score - topRivalScore;
+        const diffStr = diff >= 0 ? `+${diff.toLocaleString()}` : diff.toLocaleString();
+        el('gap-val').textContent = diffStr;
+        el('gap-val').className = `text-2xl font-black tabular-nums mt-0.5 ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        el('proj-val').textContent = `With bank: ${(me.score + (me.status === 'in' ? pot : 0)).toLocaleString()}`;
+        el('stealth-gap').textContent = diffStr;
+      }
+
+      if (rollCount < 3) {
+        el('bust-val').textContent = '0%';
+        el('bust-val').className = 'text-2xl font-black tabular-nums text-emerald-400 mt-0.5';
+        el('streak-val').textContent = 'Safe zone';
+        el('ev-status').textContent = '100% safe (+70 on 7)';
+      } else {
+        const upcomingDangerNum = (rollCount - 3) + 1;
+        const streak7Pct = Math.round((1 - Math.pow(5 / 6, upcomingDangerNum)) * 100);
+        el('bust-val').textContent = '16.7%';
+        el('bust-val').className = 'text-2xl font-black tabular-nums text-rose-400 mt-0.5';
+        el('streak-val').textContent = `Streak 7: ${streak7Pct}%`;
+        el('ev-status').textContent = '+4.67 EV • 16.7% 2×';
+      }
+
+      const inCount = others.filter(p => p.status === 'in').length;
+      const bankedCount = others.filter(p => p.status === 'banked').length;
+      el('rivals-status').textContent = `${inCount} In • ${bankedCount} Banked`;
+      el('target-status').textContent = advice.target;
+
+      // Last 5 Rolls Ticker
+      const recent = (g.rollHistory || []).slice(-5);
+      el('last-5-rolls').innerHTML = recent.length === 0
+        ? `<span class="text-slate-600 italic">No rolls yet</span>`
+        : recent.map(r => {
+            let cls = 'bg-slate-800 text-slate-200 border-slate-700';
+            if (r.type === 'lucky7') cls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+            if (r.type === 'doubles') cls = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+            if (r.type === 'bust') cls = 'bg-rose-500/25 text-rose-300 border-rose-500/50';
+            return `<span class="shrink-0 px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${cls}">${escapeHtml(r.label)}</span>`;
+          }).join('');
+
+      // Standings
+      const sorted = [...players].sort((a, b) => b.score - a.score || a.order - b.order);
+      el('standings-list').innerHTML = sorted.map((p, idx) => {
+        const isMe = p.id === selectedPlayerId;
+        const isTurn = g.status === 'playing' && p.status === 'in' && g.currentTurnPlayerId === p.id;
+        let badge = `<span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">IN</span>`;
+        if (isTurn) badge = `<span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">🎲 TURN</span>`;
+        else if (p.status === 'banked') badge = `<span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">+${(p.roundPoints || 0).toLocaleString()}</span>`;
+        else if (p.status === 'busted') badge = `<span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300">BUST</span>`;
+
+        return `<div onclick="selectPlayer('${p.id}')"
+          class="px-3.5 py-2.5 flex items-center justify-between cursor-pointer ${isMe ? 'bg-emerald-950/30' : 'hover:bg-slate-800/40'}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs font-mono font-bold w-5 text-slate-500">#${idx + 1}</span>
+            <span class="text-sm font-extrabold truncate ${isMe ? 'text-emerald-400' : 'text-white'}">${escapeHtml(p.name)}</span>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            ${badge}
+            <span class="font-mono text-sm font-black tabular-nums text-white w-14 text-right">${p.score.toLocaleString()}</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.selectPlayer = (id) => {
+      selectedPlayerId = id;
+      localStorage.setItem('bank_advisor_player_id', id);
+      if (currentGame) renderUI(currentGame);
+    };
+
+    // ==========================================
+    // Demo Simulator
+    // ==========================================
+    function startDemo() {
+      isDemo = true;
+      currentGameId = 'DEMO';
+      currentGame = {
+        gameId: 'DEMO',
+        currentRound: 8,
+        totalRounds: 15,
+        rollCount: 3,
+        currentBank: 95,
+        status: 'playing',
+        roundEndReason: null,
+        currentTurnPlayerId: 'p1',
+        rollHistory: [
+          { label: '+70', type: 'lucky7' },
+          { label: '+11', type: 'normal' },
+          { label: '+14', type: 'normal' }
+        ],
+        players: [
+          { id: 'p1', name: 'Blaine', order: 0, score: 1120, status: 'in', roundPoints: 0 },
+          { id: 'p2', name: 'Kelly', order: 1, score: 1080, status: 'in', roundPoints: 0 },
+          { id: 'p3', name: 'Kade', order: 2, score: 940, status: 'in', roundPoints: 0 },
+          { id: 'p4', name: 'Skylah', order: 3, score: 890, status: 'banked', roundPoints: 95 }
+        ]
+      };
+      selectedPlayerId = 'p1';
+      el('join-screen').classList.add('hidden');
+      el('app-screen').classList.remove('hidden');
+      el('demo-bar').classList.remove('hidden');
+      el('room-badge').textContent = 'DEMO';
+      renderUI(currentGame);
+    }
+
+    window.demoRoll = (type) => {
+      if (!isDemo || !currentGame || currentGame.status !== 'playing') return;
+      const nextNum = currentGame.rollCount + 1;
+      const isSafe = nextNum <= 3;
+      currentGame.rollCount = nextNum;
+
+      if (type === 'seven') {
+        if (isSafe) {
+          currentGame.currentBank += 70;
+          currentGame.rollHistory.push({ label: '+70', type: 'lucky7' });
+        } else {
+          currentGame.rollHistory.push({ label: 'BUST', type: 'bust' });
+          currentGame.players.forEach(p => { if (p.status === 'in') p.status = 'busted'; });
+          currentGame.status = 'round_over';
+          currentGame.roundEndReason = 'seven';
+        }
+      } else if (type === 'double') {
+        currentGame.currentBank = isSafe ? currentGame.currentBank + 8 : currentGame.currentBank * 2;
+        currentGame.rollHistory.push({ label: isSafe ? '+8' : '2x', type: isSafe ? 'normal' : 'doubles' });
+      } else {
+        const v = Math.floor(Math.random() * 8) + 3;
+        currentGame.currentBank += v;
+        currentGame.rollHistory.push({ label: `+${v}`, type: 'normal' });
+      }
+      renderUI(currentGame);
+    };
+
+    window.demoRivalBank = () => {
+      if (!isDemo || !currentGame || currentGame.status !== 'playing') return;
+      const rival = currentGame.players.find(p => p.id !== selectedPlayerId && p.status === 'in');
+      if (rival) {
+        rival.status = 'banked';
+        rival.roundPoints = currentGame.currentBank;
+        rival.score += currentGame.currentBank;
+        renderUI(currentGame);
+      }
+    };
+
+    window.demoNextRound = () => {
+      if (!isDemo || !currentGame) return;
+      if (currentGame.currentRound < currentGame.totalRounds) currentGame.currentRound++;
+      currentGame.rollCount = 0;
+      currentGame.currentBank = 0;
+      currentGame.status = 'playing';
+      currentGame.roundEndReason = null;
+      currentGame.rollHistory = [];
+      currentGame.players.forEach(p => { p.status = 'in'; p.roundPoints = 0; });
+      renderUI(currentGame);
+    };
+  </script>
+</body>
+</html>
